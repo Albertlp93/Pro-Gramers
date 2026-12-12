@@ -32,6 +32,7 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/biblioteca
       DB_USER: biblioteca_app
       DB_PASSWORD: ${BIBLIOTECA_DB_PASSWORD:?Configura BIBLIOTECA_DB_PASSWORD}
+      JWT_SECRET: ${BIBLIOTECA_JWT_SECRET:?Configura BIBLIOTECA_JWT_SECRET}
     depends_on:
       mysql:
         condition: service_healthy

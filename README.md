@@ -87,11 +87,12 @@ La aplicación usa el MySQL de Docker Compose, publicado en `localhost:3307`.
 
 ### 2. Indicar la contraseña y arrancar la aplicación (PowerShell):
 - $env:DB_PASSWORD="la_misma_clave_que_BIBLIOTECA_DB_PASSWORD"
+- $env:JWT_SECRET="la_misma_clave_que_BIBLIOTECA_JWT_SECRET"
 - .\gradlew.bat bootRun --console=plain
 
 Luego, acceder a `http://localhost:8081`. Para detener la aplicación, pulsar `Ctrl + C`.
 
-Los tests (`.\gradlew.bat test`) también necesitan MySQL arrancado y la variable `DB_PASSWORD`.
+Los tests (`.\gradlew.bat test`) también necesitan MySQL arrancado y las variables `DB_PASSWORD` y `JWT_SECRET`.
 
 
 ## Funcionalidades:

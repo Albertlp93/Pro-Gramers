@@ -13,6 +13,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -70,6 +71,15 @@ public class ApiExceptionHandler {
 
         return responder(HttpStatus.BAD_REQUEST,
             texto("api.error.parametro", ex.getName()), peticion, Map.of());
+    }
+
+    // 401: correo o contraseña incorrectos, o cuenta desactivada.
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> credenciales(
+            AuthenticationException ex, HttpServletRequest peticion) {
+
+        return responder(HttpStatus.UNAUTHORIZED,
+            texto("api.error.credenciales"), peticion, Map.of());
     }
 
     // 404: el libro (u otro recurso) no existe.
