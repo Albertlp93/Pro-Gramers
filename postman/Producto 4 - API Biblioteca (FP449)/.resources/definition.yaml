@@ -1,6 +1,0 @@
-$kind: collection
-description: ""
-variables:
-  baseUrl: http://localhost:8081
-  token: ""
-  libroId: "1"

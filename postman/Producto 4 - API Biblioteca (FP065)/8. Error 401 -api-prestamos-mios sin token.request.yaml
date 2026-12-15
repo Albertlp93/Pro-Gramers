@@ -1,0 +1,11 @@
+$kind: http-request
+name: "8. Error 401: /api/prestamos/mios sin token"
+url: "{{baseUrl}}/api/prestamos/mios"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 401', () => pm.response.to.have.status(401));
+      pm.test('Devuelve JSON', () => pm.response.to.be.json);
+    language: text/javascript
+order: 8000

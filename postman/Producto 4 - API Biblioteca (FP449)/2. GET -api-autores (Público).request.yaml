@@ -1,5 +1,0 @@
-$kind: http-request
-name: 2. GET /api/autores (Público)
-url: "{{baseUrl}}/api/autores"
-method: GET
-order: 2000

@@ -1,0 +1,8 @@
+$kind: collection
+description: "Pruebas de la API REST del producto 4. Ejecutar en orden (Run collection)."
+variables:
+  baseUrl: "http://localhost:8081"
+  tokenAdmin: ""
+  tokenUser: ""
+  libroId: ""
+  isbnNuevo: ""

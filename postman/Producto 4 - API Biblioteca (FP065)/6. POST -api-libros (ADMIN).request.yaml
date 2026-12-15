@@ -1,0 +1,31 @@
+$kind: http-request
+name: "6. POST /api/libros (ADMIN)"
+url: "{{baseUrl}}/api/libros"
+method: POST
+headers:
+  Content-Type: "application/json"
+  Authorization: "Bearer {{tokenAdmin}}"
+body:
+  type: text
+  content: |-
+    {
+      "isbn": "{{isbnNuevo}}",
+      "titulo": "El nombre del viento",
+      "editorial": "Plaza & Janés",
+      "anioPublicacion": 2007,
+      "genero": "Fantasía",
+      "ejemplaresDisponibles": 3,
+      "autorIds": [
+        1,
+        2
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 201', () => pm.response.to.have.status(201));
+      pm.test('Devuelve JSON', () => pm.response.to.be.json);
+      pm.collectionVariables.set('libroId', pm.response.json().id);
+      pm.test('Cabecera Location', () => pm.response.to.have.header('Location'));
+    language: text/javascript
+order: 6000

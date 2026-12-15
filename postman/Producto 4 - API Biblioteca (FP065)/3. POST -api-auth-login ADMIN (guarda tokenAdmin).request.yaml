@@ -1,0 +1,23 @@
+$kind: http-request
+name: "3. POST /api/auth/login ADMIN (guarda tokenAdmin)"
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: "application/json"
+body:
+  type: text
+  content: |-
+    {
+      "email": "admin@biblioteca.com",
+      "password": "Admin2026Biblio"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 200', () => pm.response.to.have.status(200));
+      pm.test('Devuelve JSON', () => pm.response.to.be.json);
+      pm.collectionVariables.set('tokenAdmin', pm.response.json().token);
+      // ISBN nuevo de 13 dígitos para que el POST se pueda repetir sin 409
+      pm.collectionVariables.set('isbnNuevo', '978' + String(Math.floor(Math.random() * 1e10)).padStart(10, '0'));
+    language: text/javascript
+order: 3000
