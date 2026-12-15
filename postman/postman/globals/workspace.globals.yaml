@@ -1,0 +1,11 @@
+name: Globals
+values:
+  - key: baseUrl
+    value: ''
+    enabled: true
+  - key: libroId
+    value: ''
+    enabled: true
+  - key: token
+    value: ''
+    enabled: true

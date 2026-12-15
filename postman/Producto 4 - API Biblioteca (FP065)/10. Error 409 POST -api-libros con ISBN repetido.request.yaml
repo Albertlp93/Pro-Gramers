@@ -1,0 +1,28 @@
+$kind: http-request
+name: "10. Error 409: POST /api/libros con ISBN repetido"
+url: "{{baseUrl}}/api/libros"
+method: POST
+headers:
+  Content-Type: "application/json"
+  Authorization: "Bearer {{tokenAdmin}}"
+body:
+  type: text
+  content: |-
+    {
+      "isbn": "{{isbnNuevo}}",
+      "titulo": "ISBN repetido",
+      "editorial": "Plaza & Janés",
+      "anioPublicacion": 2007,
+      "genero": "Fantasía",
+      "ejemplaresDisponibles": 1,
+      "autorIds": [
+        1
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 409', () => pm.response.to.have.status(409));
+      pm.test('Devuelve JSON', () => pm.response.to.be.json);
+    language: text/javascript
+order: 10000

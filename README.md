@@ -108,6 +108,48 @@ Los tests (`.\gradlew.bat test`) también necesitan MySQL arrancado y las variab
 | `/prestamos` | Listado de préstamos con su estado (pendiente, retrasado o devuelto) |
 
 
+## API REST (producto 4):
+La API está en `/api/**`, devuelve JSON y tiene su propia seguridad (sin sesión ni CSRF), separada de la web. Los endpoints protegidos necesitan un token JWT en la cabecera `Authorization: Bearer <token>`.
+
+| Método | Ruta | Acceso | Respuesta |
+| --- | --- | --- | --- |
+| GET | `/api/libros` | Público | 200, libros con sus autores |
+| GET | `/api/autores` | Público | 200, autores |
+| POST | `/api/auth/login` | Público | 200 con el token (`token`, `tipo`, `expiraEn`); 401 si las credenciales son incorrectas |
+| GET | `/api/prestamos/mios` | USER | 200, préstamos del usuario del token |
+| POST | `/api/libros` | ADMIN | 201 con el libro creado y cabecera `Location` |
+| PUT | `/api/libros/{id}` | ADMIN | 200 con el libro actualizado |
+
+Cuerpo de `POST /api/auth/login`:
+```json
+{ "email": "admin@biblioteca.com", "password": "Admin2026Biblio" }
+```
+
+Cuerpo de `POST /api/libros` y `PUT /api/libros/{id}` (mismas reglas que el formulario web):
+```json
+{ "isbn": "9788499890944", "titulo": "El nombre del viento", "editorial": "Plaza & Janés",
+  "anioPublicacion": 2007, "genero": "Fantasía", "ejemplaresDisponibles": 3, "autorIds": [1, 2] }
+```
+
+Todos los errores usan el mismo formato JSON: `{"fecha", "estado", "error", "mensaje", "ruta", "campos"}`.
+- 400: datos no válidos, año futuro, autores inexistentes o JSON mal formado (`campos` indica el error de cada campo).
+- 401: falta el token, no es válido o ha caducado (dura 1 hora).
+- 403: el rol del token no tiene permiso.
+- 404: el libro no existe.
+- 409: el ISBN ya existe.
+
+Usuarios de prueba (`database/data.sql`): `admin@biblioteca.com` / `Admin2026Biblio` (ADMIN) y `laura.martinez@example.com` / `Usuario2026Biblio` (USER, con un préstamo).
+
+### Swagger UI:
+Con la aplicación arrancada, la documentación está en `http://localhost:8081/swagger-ui.html` (especificación OpenAPI en `/v3/api-docs`). No necesita iniciar sesión en la web. Para probar los endpoints protegidos: ejecutar `POST /api/auth/login`, copiar el `token`, pulsar **Authorize** y pegarlo.
+
+### Postman:
+La colección está en `postman/Biblioteca-Producto4.postman_collection.json` (Postman > **Import**). También está en formato de workspace local en `postman/Producto 4 - API Biblioteca (FP065)/`.
+- 12 peticiones con tests: los 6 endpoints y los errores 401, 403, 409, 400 y 404.
+- Los logins guardan solos `tokenAdmin` y `tokenUser`; el alta guarda `libroId` y genera un ISBN nuevo en cada ejecución.
+- Se puede ejecutar entera con **Run collection** (en orden) o por terminal: `npx newman run postman/Biblioteca-Producto4.postman_collection.json`.
+
+
 ## Validaciones del formulario de libros:
 Se valida en dos capas. El navegador bloquea los valores con formato incorrecto (`required`, `pattern`, `min`, `max`) y el servidor vuelve a validar siempre, aunque se salte el navegador.
 
@@ -150,6 +192,9 @@ Para añadir otro idioma basta con crear `messages_en.properties` con las mismas
 - `src/main/java/com/biblioteca/model/`: entidades JPA `Usuario`, `Libro`, `Autor` y `Prestamo`.
 - `src/main/java/com/biblioteca/repository/`: repositorios Spring Data JPA.
 - `src/main/java/com/biblioteca/controller/`: controladores MVC (inicio, CRUD de libros y listados).
+- `src/main/java/com/biblioteca/api/`: API REST: controladores (`controller`), DTO (`dto`) y errores en JSON (`error`).
+- `src/main/java/com/biblioteca/config/`: seguridad de la web (`SecurityConfig`), de la API (`ApiSecurityConfig`, `JwtConfig`) y Swagger (`OpenApiConfig`).
+- `src/main/java/com/biblioteca/service/`: lógica de negocio (`LibroService`, `TokenService`, favoritos y registro).
 - `src/main/resources/templates/`: vistas Thymeleaf y menú común en `fragments/menu.html`.
 - `src/main/resources/static/css/estilos.css`: estilos de la aplicación.
 - `src/main/resources/application.properties`: puerto 8081 y conexión a MySQL mediante variables de entorno.
@@ -161,7 +206,8 @@ Para añadir otro idioma basta con crear `messages_en.properties` con las mismas
 - `Dockerfile`: imagen multietapa (compilación y ejecución).
 - `.dockerignore`: archivos que no se envían a Docker al construir la imagen.
 - `compose.yaml`: servicios `mysql` y `app`.
-- `.env.example`: plantilla de las contraseñas.
+- `.env.example`: plantilla de las contraseñas y de la clave JWT.
+- `postman/`: colección de Postman de la API.
 
 
 ## Trabajo colaborativo:
@@ -171,7 +217,7 @@ La carpeta `build/` y la caché `.gradle/` no deben incluirse en los commits. Lo
 
 
 ## Estado actual del proyecto:
-La aplicación se conecta a MySQL, muestra el inicio con contadores, permite el CRUD completo de libros con validaciones y confirmación de borrado, y lista autores, usuarios y préstamos. Los textos se centralizan en `messages.properties`. Se ejecuta completa con Docker Compose.
+La aplicación se conecta a MySQL, muestra el inicio con contadores, permite el CRUD completo de libros con validaciones y confirmación de borrado, y lista autores, usuarios y préstamos. Los textos se centralizan en `messages.properties`. Desde el producto 3 tiene login, registro y roles ADMIN/USER, y desde el producto 4 una API REST en `/api` con JWT, documentada con Swagger UI y probada con Postman. Se ejecuta completa con Docker Compose.
 
 
 ## Documentación oficial:
@@ -183,3 +229,6 @@ La aplicación se conecta a MySQL, muestra el inicio con contadores, permite el 
 - MySQL: https://dev.mysql.com/doc/
 - Git: https://git-scm.com/doc
 - Eclipse Temurin: https://adoptium.net/
+- Spring Security OAuth2 Resource Server (JWT): https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html
+- springdoc-openapi: https://springdoc.org/
+- Postman: https://learning.postman.com/docs/

@@ -1,0 +1,23 @@
+$kind: http-request
+name: "11. Error 400: POST /api/libros con datos no válidos"
+url: "{{baseUrl}}/api/libros"
+method: POST
+headers:
+  Content-Type: "application/json"
+  Authorization: "Bearer {{tokenAdmin}}"
+body:
+  type: text
+  content: |-
+    {
+      "isbn": "123",
+      "titulo": "",
+      "ejemplaresDisponibles": -1,
+      "autorIds": []
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 400', () => pm.response.to.have.status(400));
+      pm.test('Devuelve JSON', () => pm.response.to.be.json);
+    language: text/javascript
+order: 11000

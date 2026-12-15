@@ -50,6 +50,8 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/error", "/login", "/registro").permitAll()
+                // Documentación de la API (Swagger UI y OpenAPI), pública
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/admin/**").hasAuthority(Rol.ADMIN)
                 .requestMatchers("/user/**").hasAuthority(Rol.USER)
                 .requestMatchers("/usuarios", "/prestamos").hasAuthority(Rol.ADMIN)

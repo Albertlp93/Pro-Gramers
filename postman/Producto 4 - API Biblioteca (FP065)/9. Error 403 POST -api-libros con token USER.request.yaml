@@ -1,0 +1,28 @@
+$kind: http-request
+name: "9. Error 403: POST /api/libros con token USER"
+url: "{{baseUrl}}/api/libros"
+method: POST
+headers:
+  Content-Type: "application/json"
+  Authorization: "Bearer {{tokenUser}}"
+body:
+  type: text
+  content: |-
+    {
+      "isbn": "{{isbnNuevo}}",
+      "titulo": "No debería crearse",
+      "editorial": "Plaza & Janés",
+      "anioPublicacion": 2007,
+      "genero": "Fantasía",
+      "ejemplaresDisponibles": 1,
+      "autorIds": [
+        1
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 403', () => pm.response.to.have.status(403));
+      pm.test('Devuelve JSON', () => pm.response.to.be.json);
+    language: text/javascript
+order: 9000
